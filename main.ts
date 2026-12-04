@@ -117,7 +117,10 @@ function decide(line: string): object {
           best = a;
         }
       }
-      if (best === asset && bestRoc > 0) {
+      // Only take the fallback when the fastest asset actually rose over the
+      // window; buying the least-falling asset in a down window is a forced
+      // loser, and holding beats it.
+      if (best === asset && bestRoc > 1) {
         fallbackDone = true;
         v.pending = { side: 'buy', t: t as number };
         buyDecided = true;
