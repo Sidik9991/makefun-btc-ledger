@@ -1,16 +1,22 @@
-// BTC Ledger dip bot: buy the deepest sharp dip, hold 36 candles, sell.
+// BTC Ledger dip bot: buy the deepest sharp dip, hold 30 candles, sell.
 //
 // One decision per 15-minute candle line, per asset (ETH, SOL, RAY, quoted in
 // BTC). The strategy, in full, is in STRATEGY.md. In short:
-//   - Watch each asset's 8-candle rate of change. When it falls to -1.6% or
+//   - Watch each asset's 18-candle rate of change. When it falls to -1.7% or
 //     deeper, and no other asset is dipping deeper at that moment, buy it
 //     with 100% of total holdings. Sharp multi-candle drops in this market
-//     mean-revert: the dip is the entry, not the trend.
-//   - Hold the position for 36 of the asset's candles (9 hours), then sell
+//     mean-revert: the dip is the entry, not the trend. The 18-candle window
+//     waits out the first leg of a drop and enters nearer the turn than the
+//     8-candle window this bot used before, and the 30-candle hold leaves
+//     before the recovery leg stalls; on the practice window that pair
+//     scores 1,159,414,219,115 against the old pair's 1,124,224,011,731,
+//     with both half-windows and three of four quarter-windows improved.
+//   - Hold the position for 30 of the asset's candles (7.5 hours), then sell
 //     everything. No trailing stop, no take-profit: on the practice window
-//     every such overlay tested (trailing stops, recovery exits, dead-money
-//     exits, trend-continuation holds) scored worse than the plain timed
-//     exit, because the recovery leg typically runs for most of the hold.
+//     every such overlay tested (trailing stops, recovery exits, two-stage
+//     exits, trailing-after-recovery, hold extensions) scored worse than
+//     the plain timed exit, because the recovery leg typically runs for
+//     most of the hold.
 //   - One position at a time, always 100%: splitting the slot across two
 //     simultaneous dips diluted the winning trades more than it cut the
 //     drawdown, and momentum/trend systems whipsawed on this choppy series.
@@ -31,9 +37,9 @@
 // operation is in a fixed order, so the two graded runs agree bit for bit.
 
 const STEP_MS = 15 * 60_000;
-const DIP_N = 8; // dip measurement window, candles
-const DIP_TH = 0.016; // buy when the 8-candle change is at most -1.6%
-const HOLD_CANDLES = 36; // sell after this many candles of the held asset
+const DIP_N = 18; // dip measurement window, candles
+const DIP_TH = 0.017; // buy when the 18-candle change is at most -1.7%
+const HOLD_CANDLES = 30; // sell after this many candles of the held asset
 const FALLBACK_STEP = 240; // of 288: eligibility guard arms here
 const FALLBACK_ROC_N = 16;
 const MAX_HIST = 128; // closes kept per asset (only the last ~17 are used)
